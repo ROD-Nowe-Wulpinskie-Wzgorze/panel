@@ -6,7 +6,7 @@
 // pushed to Apps Script (build.mjs only copies *.html).
 (function () {
   'use strict';
-  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyN6QvXrokCHiPY5uJ80ngBKpQlanRn0QSn11GcvHMBrw5b0b7MI5846JM9KDiZsUaq/exec';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwM6nu2Tot-em4W2vnKBBIA5bH5zC3sznQ-Zd06b6jdOQKXRp-VnzFw5KxS36Lb9oZJ/exec';
 
   function call(fn, args, onOk, onErr, userObj) {
     var fail = function (err) {

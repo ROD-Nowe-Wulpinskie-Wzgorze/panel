@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <base target="_top" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ISAD — Moje konto</title>
+  <script src="gas-shim.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Sofia+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+/>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&display=block"
+/>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap"
+/>
+<style>
+  :root {
+    --brand-blue: #2F5496;
+    --brand-green: #538135;
+    --brand-orange: #FF4500;
+    --white: #ffffff;
+
+    --blue-light: color-mix(in srgb, var(--brand-blue) 12%, white);
+    --blue-dark: color-mix(in srgb, var(--brand-blue) 85%, black);
+    --green-light: color-mix(in srgb, var(--brand-green) 14%, white);
+    --orange-light: color-mix(in srgb, var(--brand-orange) 12%, white);
+
+    --ink: #1c2530;
+    --ink-muted: #5b6b7a;
+    --border: #dde3ea;
+    --bg: #f4f6f9;
+
+    --radius: 8px;
+    --shadow: 0 1px 2px rgba(28, 37, 48, 0.06), 0 1px 8px rgba(28, 37, 48, 0.05);
+
+    /* Sidebar shell — a navy derived from --brand-blue (not a separate
+       palette), so the shell stays visually part of the same system. */
+    --shell-bg: color-mix(in srgb, var(--brand-blue) 78%, black);
+    --shell-bg-hover: color-mix(in srgb, var(--brand-blue) 60%, black);
+    --shell-bg-active: var(--brand-blue);
+    --shell-border: rgba(255, 255, 255, 0.14);
+    --shell-text-muted: rgba(255, 255, 255, 0.6);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Sofia Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .test-banner {
+    background: var(--brand-orange);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .app-header {
+    background: var(--brand-blue);
+    color: var(--white);
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+
+  .app-header h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+
+  .app-header .who {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.85rem 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover { color: var(--brand-blue); }
+
+  .tab-btn.active {
+    color: var(--brand-blue);
+    border-bottom-color: var(--brand-blue);
+  }
+
+  .tab-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  main {
+    padding: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .card-header h2 {
+    font-size: 1rem;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .cap-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .module-card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.1rem 1.25rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .module-card:hover { border-color: var(--brand-blue); transform: translateY(-1px); }
+  .module-card h3 { margin: 0 0 0.35rem; color: var(--brand-blue); font-size: 0.98rem; }
+  .module-card p { margin: 0; font-size: 0.85rem; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.7rem;
+    padding-top: 1rem;
+    margin-bottom: 1rem;
+  }
+  .info-tile {
+    background: var(--blue-light);
+    border-left: 3px solid var(--brand-blue);
+    border-radius: 6px;
+    padding: 0.55rem 0.8rem;
+  }
+  .info-tile .info-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin-bottom: 0.15rem;
+  }
+  .info-tile .info-value {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 0.6rem;
+    /* flex-end, not center: a bare <button> sitting next to a .field
+       (label + input stacked) must line up with the *input*, not with the
+       midpoint of label+input — center would float it above the baseline. */
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .toolbar .field { margin-bottom: 0; }
+
+  input[type="text"], input[type="search"], input[type="number"], input[type="date"], select {
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.3;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  input:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--brand-blue);
+    outline-offset: 1px;
+  }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .field { margin-bottom: 0.85rem; }
+  /* Inputs/selects have no intrinsic relationship to their wrapping .field —
+     without this they render at their own default size and overflow past a
+     narrow .field (e.g. the max-width:8rem toolbar fields on Energia),
+     visually overlapping whatever sits next to it in the row. */
+  .field input, .field select, .field textarea { width: 100%; }
+  /* Checkboxes/radios must NOT inherit that 100% — a checkbox stretched to
+     its container's full width renders as a giant/distorted box and pushes
+     its label text onto the next line, i.e. exactly the "checkbox floating
+     over/under its text" bug. They keep their natural small square size. */
+  .field input[type="checkbox"], .field input[type="radio"] { width: auto; }
+
+  /*
+   * A single checkbox + its description, e.g. `<label class="checkbox-label">
+   * <input type="checkbox"> Text</label>`. Overrides the generic small/bold
+   * <label> styling above — for a checkbox the text IS the content being
+   * agreed to, not a caption above a field, so it reads at normal body
+   * weight. Flex (not the default inline flow) keeps the box and text side
+   * by side and vertically aligned even when the text wraps to more than one
+   * line; align-items: flex-start keeps the box pinned to the first line
+   * instead of drifting to the vertical center of a multi-line label.
+   */
+  label.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  label.checkbox-label input[type="checkbox"] {
+    flex-shrink: 0;
+    margin-top: 0.2rem; /* optical alignment with the text's first line */
+    cursor: pointer;
+  }
+
+  /* A set of several independent checkboxes (e.g. the role editor's
+     capability list) laid out two per row instead of one long column, so a
+     15-item list reads as a compact block instead of a tall scroll. Falls
+     back to a single column on its own if the container is too narrow to
+     fit two comfortably (e.g. a small phone screen), so text never gets
+     squeezed. */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.15rem 1rem;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+    border-radius: 6px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: filter 0.1s ease;
+  }
+  button:hover { filter: brightness(0.95); }
+  button:disabled { opacity: 0.55; cursor: default; filter: none; }
+
+  .btn-primary { background: var(--brand-blue); color: var(--white); }
+  .btn-success { background: var(--brand-green); color: var(--white); }
+  .btn-danger { background: var(--brand-orange); color: var(--white); }
+  .btn-secondary { background: var(--white); color: var(--ink); border-color: var(--border); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+
+  thead th {
+    text-align: center;
+    padding: 0.6rem 0.7rem;
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--brand-blue);
+    position: sticky;
+    top: 0;
+    /* tbody td is also position:relative (for the save-checkmark badge), so
+       without a z-index both are positioned in the same stacking context and
+       paint in DOM order — tbody would win and scroll over the sticky header. */
+    z-index: 1;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  thead th:hover { background: color-mix(in srgb, var(--brand-blue) 20%, white); }
+  thead th.sorted::after { content: ' \25BE'; }
+  thead th.sorted.desc::after { content: ' \25B4'; }
+
+  tbody td {
+    position: relative;
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--brand-blue) 3%, white); }
+  tbody tr:hover td { background: var(--blue-light); }
+
+  /* Groups a table's rows under a per-period summary (e.g. Kartoteka's quarterly energy readings). */
+  tbody tr.kt-quarter-header td {
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  tbody tr.kt-quarter-header:hover td { background: var(--blue-light); }
+
+  td[contenteditable="true"] {
+    cursor: text;
+    border-radius: 4px;
+  }
+  td[contenteditable="true"]:focus {
+    outline: 2px solid var(--brand-blue);
+    outline-offset: -2px;
+    background: var(--white);
+  }
+
+  /* Inline-edit feedback: amber while a cell has an unsaved change, a
+     fading green checkmark once the save round-trip confirms it. */
+  td.cell-dirty {
+    outline: 2px solid var(--brand-orange);
+    outline-offset: -2px;
+    background: var(--orange-light);
+  }
+  td.cell-saved::after {
+    content: '\2713';
+    position: absolute;
+    top: 0.15rem;
+    right: 0.3rem;
+    color: var(--brand-green);
+    font-weight: 700;
+    animation: cell-saved-fade 1.4s ease forwards;
+  }
+  @keyframes cell-saved-fade {
+    0% { opacity: 0; transform: scale(1.3); }
+    15% { opacity: 1; transform: scale(1); }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .table-wrap { overflow: auto; max-height: 65vh; border: 1px solid var(--border); border-radius: var(--radius); margin: 0.5rem 0; }
+  .table-wrap table { border: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .badge-overdue { background: var(--orange-light); color: color-mix(in srgb, var(--brand-orange) 70%, black); }
+  .badge-ok { background: var(--green-light); color: color-mix(in srgb, var(--brand-green) 60%, black); }
+
+  .muted { color: var(--ink-muted); }
+  /* Uniform left-aligned cells regardless of data type (no excel-style
+     left/right split by column type) — tabular-nums just keeps digits from
+     jittering as rows re-render. */
+  .num { font-variant-numeric: tabular-nums; }
+
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--ink-muted);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: var(--ink);
+    color: var(--white);
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 360px;
+    z-index: 1000;
+  }
+  .toast.error { background: var(--brand-orange); }
+  .toast.success { background: var(--brand-green); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 37, 48, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+  }
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 480px;
+    max-height: 85vh;
+    overflow: auto;
+  }
+  .modal.modal-wide { max-width: 40vw; }
+  /* Blocking "please wait" dialog shown while a mutating request is in flight. */
+  .modal.modal-pending { max-width: 320px; text-align: center; }
+  .modal.modal-pending p { margin: 0.75rem 0 0; color: var(--ink-muted); }
+  .spinner {
+    width: 2rem; height: 2rem; margin: 0 auto;
+    border: 3px solid var(--border);
+    border-top-color: var(--brand-blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .modal h3 { margin-top: 0; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
+
+  .access-denied {
+    max-width: 480px;
+    margin: 3rem auto;
+    text-align: center;
+  }
+
+  /* --- Statistics dashboard --- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.8rem;
+  }
+  .stat-tile {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--brand-blue);
+    border-radius: 6px;
+    padding: 0.7rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .stat-tile.stat-green { border-left-color: var(--brand-green); }
+  .stat-tile.stat-orange { border-left-color: var(--brand-orange); }
+  .stat-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .stat-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+  }
+  .stat-sub { font-size: 0.78rem; color: var(--ink-muted); }
+
+  /* Charts render as inline SVG (no external libraries — GAS/CSP-safe). */
+  .chart { width: 100%; height: auto; display: block; }
+  .chart-grid-line { stroke: var(--border); stroke-width: 1; }
+  .chart-axis-line { stroke: color-mix(in srgb, var(--ink-muted) 45%, white); stroke-width: 1; }
+  .chart-axis-label { fill: var(--ink-muted); font-size: 11px; }
+  .chart-value-label { fill: var(--ink); font-size: 11px; font-weight: 600; }
+  .chart-bar { rx: 4; }
+  .chart-line { fill: none; stroke: var(--brand-blue); stroke-width: 2; }
+  .chart-dot { fill: var(--brand-blue); stroke: var(--white); stroke-width: 1.5; }
+
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 0.6rem; padding: 0; }
+  .chart-legend .lg { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--ink-muted); }
+  .chart-legend .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  /* min(...,100%) so a column never demands more than the viewport — otherwise
+     the two-up charts force a sideways scroll on a narrow screen. */
+  .chart-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 1.25rem;
+  }
+
+  /* Horizontal meter (collection rate, per-type progress, debtor mini-bars). */
+  .meter { background: var(--track, #e6ebf2); border-radius: 999px; overflow: hidden; height: 12px; display: flex; min-width: 0; }
+  .meter-lg { height: 20px; }
+  .meter-fill { height: 100%; }
+  /* minmax(0,…) on the shrinkable tracks lets the row collapse instead of
+     overflowing its card; the value column wraps rather than forcing width. */
+  .meter-row { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .meter-row .mr-label { font-size: 0.83rem; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .meter-row .mr-val { font-size: 0.8rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; text-align: right; }
+  @media (max-width: 640px) {
+    .meter-row { grid-template-columns: 1fr; gap: 0.2rem; }
+    .meter-row .mr-val { text-align: left; }
+  }
+
+  /* Sub-navigation inside a drill-down (e.g. the debtor subpage's category tabs). */
+  .subtabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1rem; }
+  .subtab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--ink-muted);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .subtab:hover { border-color: var(--brand-blue); color: var(--brand-blue); }
+  .subtab.active { background: var(--brand-blue); border-color: var(--brand-blue); color: var(--white); }
+  .subtab .subtab-count { opacity: 0.7; font-weight: 600; margin-left: 0.3rem; }
+
+  .link-btn {
+    background: none; border: none; padding: 0; color: var(--brand-blue);
+    font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline;
+  }
+  /* Per-row action links (RK report lines: Edytuj / Usuń). */
+  .rk-row-actions { display: flex; gap: 0.75rem; white-space: nowrap; }
+  .rk-row-actions .rk-delete-btn { color: var(--brand-orange); }
+  tbody tr.row-clickable { cursor: pointer; }
+  tbody tr.row-clickable:hover td { background: var(--blue-light); }
+  .breadcrumb { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--ink-muted); }
+
+  /* Label/value figure list (energy reconciliation summary under the donut). */
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem 1rem;
+    margin-top: 0.9rem;
+    font-size: 0.85rem;
+  }
+  .kv-grid > span:nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kv-grid .kv-total { border-top: 1px solid var(--border); padding-top: 0.35rem; margin-top: 0.15rem; }
+
+  /* --- Sidebar shell (company app) ---
+     Grouped, collapsible nav replacing the old top tab bar. `.tab-btn` keeps
+     its class/data-tab attribute (tutorial.html and help.html target both),
+     it is just restyled here as a sidebar item instead of a horizontal tab. */
+  .sh-shell { display: flex; min-height: 100vh; }
+  .sh-side {
+    width: 240px; flex: none; background: var(--shell-bg);
+    display: flex; flex-direction: column; transition: width 0.15s ease;
+  }
+  .sh--collapsed .sh-side { width: 60px; }
+
+  .sh-brand {
+    display: flex; align-items: center; gap: 0.5rem;
+    height: 56px; flex: none; padding: 0 1rem;
+    color: var(--white); font-weight: 700; font-size: 1rem; letter-spacing: 0.02em;
+    border-bottom: 1px solid var(--shell-border);
+  }
+  .sh-brand-label { overflow: hidden; white-space: nowrap; }
+  .sh--collapsed .sh-brand-label { display: none; }
+
+  /* Square wordmark: IS / AD, diagonally paired colors (I+D green, S+A blue).
+     .wordmark is the shared mark; --sm is the sidebar size, --lg the "Strona
+     główna" masthead — both just scale size/padding/font-size together. */
+  .wordmark {
+    flex: none; border-radius: 6px; background: var(--white);
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  }
+  .wordmark span {
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Black Ops One', system-ui, sans-serif; line-height: 1;
+  }
+  .wordmark span:nth-child(1), .wordmark span:nth-child(4) { color: var(--brand-green); }
+  .wordmark span:nth-child(2), .wordmark span:nth-child(3) { color: var(--brand-blue); }
+  .wordmark--sm { width: 28px; height: 28px; padding: 4px; }
+  .wordmark--sm span { font-size: 10px; }
+  .wordmark--lg { width: 72px; height: 72px; padding: 10px; border-radius: 12px; }
+  .wordmark--lg span { font-size: 24px; }
+  .sh--collapsed .wordmark--sm { display: none; }
+  .sh-toggle {
+    margin-left: auto; flex: none;
+    background: none; border: none; color: var(--shell-text-muted);
+    padding: 0.3rem; border-radius: 6px; cursor: pointer; line-height: 0;
+  }
+  .sh-toggle:hover { background: var(--shell-bg-hover); color: var(--white); }
+  .sh--collapsed .sh-toggle { margin-left: 0; }
+  .sh-toggle__icon {
+    display: block; width: 15px; height: 12px;
+    border: 1.5px solid currentColor; border-radius: 2px; position: relative;
+  }
+  .sh-toggle__icon::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; background: currentColor;
+  }
+  .sh--collapsed .sh-toggle__icon::before { left: auto; right: 0; }
+
+  .sh-nav { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0.5rem; display: flex; flex-direction: column; gap: 2px; }
+  .sh-group-label {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--shell-text-muted); padding: 0.8rem 0.6rem 0.3rem; white-space: nowrap;
+  }
+  .sh--collapsed .sh-group-label { padding: 0.6rem 0.4rem; font-size: 0; }
+  .sh--collapsed .sh-group-label::after { content: ''; display: block; height: 1px; background: var(--shell-border); }
+
+  .sh-nav .tab-btn {
+    display: flex; align-items: center; gap: 0.6rem; width: 100%;
+    background: transparent; border: none; border-bottom: none; border-radius: 6px;
+    color: rgba(255, 255, 255, 0.85); font-size: 0.85rem; font-weight: 600; text-align: left;
+    padding: 0.5rem 0.6rem; cursor: pointer; white-space: nowrap;
+  }
+  .sh-nav .tab-btn:hover { color: var(--white); background: var(--shell-bg-hover); }
+  .sh-nav .tab-btn.active { color: var(--white); background: var(--shell-bg-active); border-bottom: none; }
+  .sh-nav .tab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .sh-mn {
+    flex: none; width: 26px; height: 26px; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal; font-style: normal;
+    font-size: 18px; line-height: 1; display: inline-block;
+    white-space: nowrap; word-wrap: normal; direction: ltr;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sh-nav .tab-btn.active .sh-mn { background: rgba(255, 255, 255, 0.22); }
+  .sh-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .sh--collapsed .sh-nav .tab-btn { justify-content: center; padding: 0.5rem 0; }
+  .sh--collapsed .sh-label { display: none; }
+
+  .sh-foot { flex: none; padding: 0.7rem 0.85rem; border-top: 1px solid var(--shell-border); }
+  .sh-foot .who {
+    color: var(--white); font-size: 0.78rem; opacity: 0.85;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .sh--collapsed .sh-foot .who { opacity: 0; height: 0; overflow: hidden; }
+
+  .sh-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  /* "Strona główna" masthead — big wordmark + full system name. */
+  .home-masthead { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1.25rem; }
+  .home-masthead__name { font-size: 2.1rem; font-weight: 800; color: var(--ink); line-height: 1.1; }
+  .home-masthead__full {
+    margin-top: 0.3rem; font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted);
+  }
+
+  /* --- Kartoteka master-detail (persistent member list + detail card) ---
+     .kt-list reads as a fixed extension of the left nav: a negative
+     margin-top cancels the host <main>'s top padding (see the generic
+     `main` rule above) so it butts straight up against the top of the page,
+     then `position: sticky; top: 0` keeps it pinned flush there. `height: 100vh`
+     (not max-height, which would only cap a shorter box) forces it to reach
+     the bottom of the window even with a handful of rows, with its own
+     independent scrollbar (.kt-list__rows) for when the list is longer than
+     that. Only .kt-list opts out of main's padding this way; .kt-pane keeps the
+     normal spacing. main:has(.kt-work) drops the same padding on the left
+     edge (and the centering max-width) so the list butts against the
+     sidebar too, instead of floating with a gap. */
+  main:has(.kt-work) { max-width: none; margin: 0; padding-left: 0; }
+  .kt-work { display: flex; gap: 1rem; align-items: flex-start; }
+  .kt-list {
+    width: 300px; flex: none;
+    background: var(--white); border: 1px solid var(--border); border-left: none; border-top: none;
+    border-bottom-right-radius: var(--radius);
+    box-shadow: var(--shadow); display: flex; flex-direction: column;
+    position: sticky; top: 0; margin-top: -1.5rem; height: 100vh;
+  }
+  .kt-list__head { flex: none; padding: 0.75rem; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.5rem; }
+  .kt-list__head input { width: 100%; }
+  .kt-field-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .kt-chip {
+    appearance: none; border: 1px solid var(--border); background: var(--white);
+    color: var(--ink-muted); border-radius: 999px; padding: 0.15rem 0.55rem;
+    font-size: 0.72rem; font-weight: 600; cursor: pointer;
+  }
+  .kt-chip:hover { border-color: var(--brand-blue); color: var(--brand-blue); }
+  .kt-chip.active { background: var(--blue-light); border-color: var(--brand-blue); color: var(--brand-blue); }
+  .kt-list__filters {
+    flex: none; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 0.35rem; background: var(--bg);
+  }
+  .kt-list__filters .checkbox-label { font-size: 0.8rem; }
+  .kt-list__rows { flex: 1; overflow-y: auto; }
+  .kt-row {
+    display: block; width: 100%; text-align: left; font-family: inherit;
+    background: none; border: none; border-bottom: 1px solid var(--border);
+    border-left: 3px solid transparent; padding: 0.55rem 0.75rem; cursor: pointer;
+  }
+  .kt-row:hover { background: var(--blue-light); }
+  .kt-row.active { background: var(--blue-light); border-left-color: var(--brand-blue); }
+  .kt-row__name { display: block; font-weight: 700; font-size: 0.85rem; color: var(--ink); }
+  .kt-row__meta { display: block; font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.1rem; }
+  .kt-list__foot { flex: none; padding: 0.5rem 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--ink-muted); }
+  .kt-pane {
+    flex: 1; min-width: 0;
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .kt-empty { padding: 3rem 1rem; text-align: center; color: var(--ink-muted); }
+  .kt-dane-table { table-layout: fixed; }
+  .kt-dane-table .kt-dane-label { width: 14rem; font-weight: 600; color: var(--ink-muted); }
+
+  /* Kartoteka workbench: hero (name, saldo/odsetki/status, actions) + a
+     sub-tab strip, both sitting on the card surface, above a body that
+     holds the sub-tab's own .card(s) on the page background. */
+  .kt-hero { padding: 1.1rem 1.25rem 0; border-bottom: 1px solid var(--border); }
+  .kt-heroline { display: flex; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; padding-bottom: 1rem; }
+  .kt-eyebrow { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-muted); }
+  .kt-name { margin: 0.15rem 0 0; font-size: 1.3rem; color: var(--ink); }
+  .kt-metric { display: flex; flex-direction: column; gap: 0.15rem; }
+  .kt-metric__label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-muted); }
+  .kt-metric__value { font-size: 1.25rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .kt-acts { margin-left: auto; display: flex; gap: 0.6rem; flex-wrap: wrap; align-self: center; }
+
+  .kt-tabs { display: flex; gap: 0.25rem; overflow-x: auto; }
+  .kt-tab {
+    appearance: none; background: none; border: none; border-bottom: 3px solid transparent;
+    color: var(--ink-muted); font-size: 0.85rem; font-weight: 600;
+    padding: 0.6rem 0.7rem; cursor: pointer; white-space: nowrap;
+  }
+  .kt-tab:hover { color: var(--brand-blue); }
+  .kt-tab.active { color: var(--brand-blue); border-bottom-color: var(--brand-blue); }
+
+  /* Year picker for Opłaty/Wpłaty — its own strip directly under kt-tabs,
+     rather than living inside each sub-tab's card header. */
+  .kt-subnav {
+    display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;
+    padding: 0.6rem 1.25rem; background: var(--bg); border-bottom: 1px solid var(--border);
+  }
+
+  .kt-body { padding: 1.1rem 1.25rem 1.25rem; background: var(--bg); }
+  .kt-body .card:last-child { margin-bottom: 0; }
+
+  @media print {
+    .sh-side { display: none !important; }
+  }
+</style>
+
+  <style>
+    .qr-result { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin-top: 1rem; }
+    .qr-result .qr-image { width: 15rem; max-width: 100%; }
+    .qr-result .qr-image svg { display: block; width: 100%; height: auto; }
+    .qr-result dl { margin: 0; }
+    .qr-result dt { font-size: 0.85rem; color: var(--ink-muted); }
+    .qr-result dd { margin: 0 0 0.6rem 0; font-weight: 600; }
+    .qr-result .copy-btn { font-size: 0.8rem; padding: 0.1rem 0.5rem; margin-left: 0.4rem; font-weight: normal; }
+    td.select-cell { width: 2rem; text-align: center; }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; }
+    .header-right select { max-width: 16rem; }
+    .header-right button { padding: 0.3rem 0.8rem; }
+    .splash-group { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+    .date-splash { background: var(--brand-blue); color: var(--white); font-weight: 600; padding: 0.3rem 0.9rem; border-radius: 999px; white-space: nowrap; }
+    /* Login: split screen in the company app's shell colours (navy panel + white form). */
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    body > main { flex: 1; width: 100%; }
+    body.is-login .app-header { display: none; }
+    body.is-login main { padding: 0; max-width: none; margin: 0; display: flex; }
+    .lg { flex: 1; display: grid; grid-template-columns: minmax(300px, 5fr) 6fr; }
+    .lg-back { color: var(--white); font-size: 0.9rem; text-decoration: none; opacity: 0.85; }
+    .lg-back:hover { opacity: 1; text-decoration: underline; }
+    .site-footer { background: var(--shell-bg); color: var(--white); padding: 1.5rem; margin-top: 1.5rem; border-top: 3px solid var(--brand-green); }
+    body.is-login .site-footer { margin-top: 0; }
+    .site-footer-in { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.25rem 2rem; font-size: 0.88rem; }
+    .site-footer h3 { margin: 0 0 0.35rem; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--shell-text-muted); }
+    .site-footer p { margin: 0; line-height: 1.5; }
+    .site-footer a { color: var(--white); }
+    .lg-brand { background: var(--shell-bg); color: var(--white); padding: 3rem 3.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+    .lg-brand .wordmark--lg { width: 84px; height: 84px; }
+    .lg-brand .wordmark--lg span { font-size: 28px; }
+    .lg-brand h2 { margin: 1.5rem 0 0.4rem; font-size: 2rem; letter-spacing: 0.02em; color: var(--white); }
+    .lg-brand .lg-sub { margin: 0; font-size: 1.05rem; opacity: 0.85; max-width: 22rem; }
+    .lg-points { list-style: none; margin: 0; padding: 1.25rem 0 0; border-top: 1px solid var(--shell-border); display: grid; gap: 0.6rem; font-size: 0.92rem; color: var(--shell-text-muted); }
+    .lg-points li::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.6rem; border-radius: 2px; background: var(--brand-green); }
+    .lg-form { display: flex; align-items: center; justify-content: center; padding: 2rem 1.5rem; }
+    .lg-card { width: 100%; max-width: 24rem; }
+    .lg-step { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-green); }
+    .lg-card h1 { margin: 0.35rem 0 0.5rem; font-size: 1.7rem; color: var(--ink); }
+    .lg-card .muted { margin: 0 0 1.25rem; }
+    .lg-card input[type="email"], .lg-card input#login-code { width: 100%; font-family: inherit; font-size: 1rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--ink); }
+    .lg-card input#login-code { font-size: 1.6rem; letter-spacing: 0.35em; text-align: center; font-weight: 600; }
+    .lg-card .btn-primary { width: 100%; padding: 0.75rem 1rem; font-size: 0.95rem; margin-top: 0.25rem; }
+    .lg-help { margin-top: 1.5rem; padding: 0.8rem 1rem; border-left: 3px solid var(--brand-blue); background: var(--blue-light); border-radius: 0 6px 6px 0; font-size: 0.85rem; color: var(--ink); }
+    .lg-help a { color: var(--brand-blue); font-weight: 600; }
+    .login-links { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 1rem; }
+    .link-button { background: none; border: none; padding: 0; color: var(--brand-blue); text-decoration: underline; cursor: pointer; }
+    @media (max-width: 760px) {
+      .lg { grid-template-columns: 1fr; }
+      .lg-brand { padding: 1.5rem; gap: 1rem; }
+      .lg-brand h2 { margin-top: 0.75rem; font-size: 1.5rem; }
+      .lg-points { display: none; }
+    }
+  </style>
+</head>
+<body>
+  
+    <!-- shared-ui/layout.html — TEST banner partial, rendered when ENV != prod (CLAUDE.md §5). -->
+<div class="test-banner">ŚRODOWISKO TESTOWE — dane nie są prawdziwe</div>
+
+  
+
+  <header class="app-header">
+    <h1>Moje konto</h1>
+    <div class="header-right">
+      <div class="who" id="header-who"></div>
+      <select id="header-account" hidden aria-label="Wybierz działkę"></select>
+      <button id="header-logout" hidden>Wyloguj</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="card"><p class="muted">Ładowanie…</p></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-in">
+      <div>
+        <p>Stowarzyszenie Rodzinnego Ogrodu Działkowego „Nowe Wulpińskie Wzgórze”<br />KRS 0000556313</p>
+      </div>
+      <div>
+        <h3>Adres</h3>
+        <p>Majdy 225<br />11-034 Stawiguda</p>
+      </div>
+      <div>
+        <h3>Kontakt</h3>
+        <p><a href="mailto:biuro@nowewulpinskiewzgorze.org">biuro@nowewulpinskiewzgorze.org</a><br />
+        <a href="https://www.nowewulpinskiewzgorze.org" target="_top">www.nowewulpinskiewzgorze.org</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function callApi(fn, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler((err) => reject(err))[fn](...args);
+      });
+    }
+
+    // --- one-time-code login (packages/io/otpLogin.ts) ---
+    // The token lives only in this tab's sessionStorage (gone when the tab
+    // closes), or in memory if storage is blocked. It is a bearer credential:
+    // never put it in a URL or log it.
+    const AUTH_ERROR_PREFIX = 'ISAD_AUTH:';
+    const TOKEN_KEY = 'isad.client.token';
+    let memoryToken = '';
+    let currentNr = '';
+
+    function getToken() {
+      try { return sessionStorage.getItem(TOKEN_KEY) || memoryToken; } catch (e) { return memoryToken; }
+    }
+    function setToken(t) {
+      memoryToken = t;
+      try { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); } catch (e) { /* memory only */ }
+    }
+    function isAuthError(err) { return String(err && err.message || err).includes(AUTH_ERROR_PREFIX); }
+    function errorText(err) {
+      const msg = String(err && err.message || err);
+      const i = msg.indexOf(AUTH_ERROR_PREFIX);
+      return (i >= 0 ? msg.slice(i + AUTH_ERROR_PREFIX.length) : msg).trim();
+    }
+
+    /** A data call on behalf of the signed-in member. On an expired/invalid session, go back to the login screen. */
+    async function callAuthed(fn, ...args) {
+      try {
+        return await callApi(fn, getToken(), ...args);
+      } catch (err) {
+        if (isAuthError(err)) {
+          setToken('');
+          showLogin(errorText(err));
+        }
+        throw err;
+      }
+    }
+
+    function resetHeader() {
+      document.getElementById('header-who').textContent = '';
+      document.getElementById('header-account').hidden = true;
+      document.getElementById('header-logout').hidden = true;
+    }
+
+    // Historia wpłat is hidden for now; flip to true to bring the card back.
+    const SHOW_PAYMENT_HISTORY = false;
+
+    const WORDMARK = '<span class="wordmark wordmark--lg" aria-hidden="true"><span>I</span><span>S</span><span>A</span><span>D</span></span>';
+
+    /** Split-screen login frame: navy brand panel + the given form card. */
+    function loginFrame(formHtml) {
+      document.body.classList.add('is-login');
+      return `
+        <div class="lg">
+          <aside class="lg-brand">
+            <div>
+              ${WORDMARK}
+              <h2>ISAD</h2>
+              <p class="lg-sub">Internetowy System Administrowania Działkami</p>
+            </div>
+            <div>
+              <a class="lg-back" style="display:inline-block;margin-bottom:1rem" href="https://www.nowewulpinskiewzgorze.org" target="_top">← Wróć na stronę stowarzyszenia</a>
+              <ul class="lg-points">
+                <li>Twoje opłaty, odsetki i terminy w jednym miejscu</li>
+                <li>Płatność przelewem z kodem QR</li>
+                <li>Logowanie jednorazowym kodem — bez hasła</li>
+              </ul>
+            </div>
+          </aside>
+          <section class="lg-form"><div class="lg-card">${formHtml}</div></section>
+        </div>`;
+    }
+
+    function showLogin(notice) {
+      resetHeader();
+      currentNr = '';
+      const main = document.getElementById('main');
+      main.innerHTML = loginFrame(`
+          <div class="lg-step">Krok 1 z 2</div>
+          <h1>Zaloguj się</h1>
+          ${notice ? `<p><span class="badge badge-overdue">${escapeHtml(notice)}</span></p>` : ''}
+          <p class="muted">Podaj adres e-mail zapisany w kartotece stowarzyszenia. Wyślemy na niego jednorazowy kod logowania.</p>
+          <form id="login-email-form">
+            <div class="field">
+              <label for="login-email">Adres e-mail</label>
+              <input type="email" id="login-email" autocomplete="email" required maxlength="254" />
+            </div>
+            <button class="btn-primary" type="submit" id="login-email-btn">Wyślij kod</button>
+          </form>
+          <p id="login-msg"></p>`);
+      const form = document.getElementById('login-email-form');
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        await sendCode(email, document.getElementById('login-email-btn'), document.getElementById('login-msg'));
+      });
+      document.getElementById('login-email').focus();
+    }
+
+    async function sendCode(email, btn, msgEl) {
+      btn.disabled = true;
+      msgEl.innerHTML = '<span class="muted">Wysyłanie…</span>';
+      try {
+        const res = await callApi('requestMyLoginCode', email);
+        showCodeStep(email, res.message);
+      } catch (err) {
+        msgEl.innerHTML = `<span class="badge badge-overdue">${escapeHtml(errorText(err))}</span>`;
+        btn.disabled = false;
+      }
+    }
+
+    function showCodeStep(email, info) {
+      const main = document.getElementById('main');
+      main.innerHTML = loginFrame(`
+          <div class="lg-step">Krok 2 z 2</div>
+          <h1>Wpisz kod</h1>
+          <p class="muted">${escapeHtml(info)}</p>
+          <form id="login-code-form">
+            <div class="field">
+              <label for="login-code">Kod z wiadomości wysłanej na ${escapeHtml(email)}</label>
+              <input type="text" id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required />
+            </div>
+            <button class="btn-primary" type="submit" id="login-code-btn">Zaloguj</button>
+          </form>
+          <p id="login-msg"></p>
+          <div class="login-links">
+            <button class="link-button" type="button" id="login-resend">Wyślij kod ponownie</button>
+            <button class="link-button" type="button" id="login-change">Zmień adres e-mail</button>
+          </div>
+          <div class="lg-help">Nie dostałeś kodu po kilku minutach? Sprawdź folder spam i upewnij się, że wpisujesz adres e-mail podany stowarzyszeniu. Jeśli to nie pomaga, napisz na adres <a href="mailto:administrator@nowewulpinskiewzgorze.org">administrator@nowewulpinskiewzgorze.org</a>.</div>`);
+      const msgEl = document.getElementById('login-msg');
+      const btn = document.getElementById('login-code-btn');
+      document.getElementById('login-code-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        btn.disabled = true;
+        msgEl.innerHTML = '<span class="muted">Sprawdzanie…</span>';
+        try {
+          const res = await callApi('verifyMyLoginCode', email, document.getElementById('login-code').value);
+          setToken(res.token);
+          load();
+        } catch (err) {
+          msgEl.innerHTML = `<span class="badge badge-overdue">${escapeHtml(errorText(err))}</span>`;
+          btn.disabled = false;
+        }
+      });
+      document.getElementById('login-resend').addEventListener('click', (ev) => sendCode(email, ev.target, msgEl));
+      document.getElementById('login-change').addEventListener('click', () => showLogin(''));
+      document.getElementById('login-code').focus();
+    }
+
+    async function logout() {
+      const t = getToken();
+      setToken('');
+      showLogin('');
+      try { await callApi('logout', t); } catch (e) { /* the token is already gone from this tab */ }
+    }
+
+    function renderHeader(session) {
+      document.body.classList.remove('is-login');
+      document.getElementById('header-logout').hidden = false;
+      const select = document.getElementById('header-account');
+      if (session.accounts.length > 1) {
+        select.innerHTML = session.accounts.map((a) =>
+          `<option value="${escapeHtml(a.nr)}" ${a.nr === currentNr ? 'selected' : ''}>nr ${escapeHtml(a.nr)} — ${escapeHtml(a.name)}</option>`).join('');
+        select.hidden = false;
+      } else {
+        select.hidden = true;
+      }
+    }
+
+    function groszeToZlotyStr(grosze) {
+      const negative = grosze < 0;
+      const abs = Math.abs(Math.round(grosze));
+      const zl = Math.floor(abs / 100);
+      const gr = abs % 100;
+      const withThousands = String(zl).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return `${negative ? '-' : ''}${withThousands},${String(gr).padStart(2, '0')} zł`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[c]));
+    }
+
+    const CHARGE_TYPE_LABELS = {
+      KWOTA_BAZOWA: 'Kwota bazowa',
+      OPLATA_ZA_GRUNT: 'Opłata za grunt',
+      GRUNT_DODATKOWY: 'Grunt dodatkowy',
+      SKLADKA: 'Składka',
+      DYZUR: 'Dyżur',
+      REMONTY: 'Fundusz inwestycji i remontów',
+      ENERGIA: 'Energia',
+      OPLATA_INWESTYCYJNA: 'Opłata inwestycyjna',
+    };
+    function chargeTypeLabel(type) { return CHARGE_TYPE_LABELS[type] || type; }
+
+    function statusBadge(row) {
+      if (row.overdue) return `<span class="badge badge-overdue">Zaległe</span>`;
+      if (row.balance_grosze > 0) return `<span class="muted">Nie wymagalne</span>`;
+      return `<span class="badge badge-ok">Uregulowane</span>`;
+    }
+
+    function renderPrepayEstimator(energy) {
+      if (energy.lastMeterValue === null) {
+        return '<p class="muted">Oszacowanie przedpłaty będzie dostępne po zarejestrowaniu pierwszego odczytu licznika.</p>';
+      }
+      if (energy.prepayRatePlnPerKwh === null) {
+        return '<p class="muted">Stawka przedpłaty nie została jeszcze skonfigurowana — skontaktuj się z zarządem.</p>';
+      }
+      return `
+        <div class="toolbar">
+          <div class="field" style="max-width:14rem">
+            <label>Aktualny stan licznika (punkt odniesienia: ${energy.lastMeterValue})</label>
+            <input type="number" id="prepay-meter-value" min="${energy.lastMeterValue}" step="0.01" />
+          </div>
+          <button class="btn-primary" id="prepay-estimate-btn">Oszacuj przedpłatę</button>
+        </div>
+        <p class="muted">Aktualna stawka przedpłaty: ${energy.prepayRatePlnPerKwh.toFixed(4)} zł/kWh.</p>
+        <div id="prepay-estimate-result"></div>`;
+    }
+
+    function renderEnergyReplacementsHtml(replacements) {
+      if (!replacements || replacements.length === 0) return '';
+      const items = replacements.map((r) => `
+        <li>${escapeHtml(r.replaced_at)}: stary licznik zakończył na <b>${r.old_meter_final_value}</b>,
+          nowy licznik rozpoczął od <b>${r.new_meter_opening_value}</b>.</li>`).join('');
+      return `
+        <p class="muted">Wymiany licznika (np. po zużyciu eksploatacyjnym) — nowy licznik zaczyna liczyć od niższej wartości, dlatego stan może spaść:</p>
+        <ul>${items}</ul>`;
+    }
+
+    function renderEnergyHtml(energy) {
+      const rows = energy.readings.map((r) => `
+        <tr>
+          <td>${escapeHtml(r.period)}</td>
+          <td class="num">${r.meter_value}</td>
+          <td>${escapeHtml(r.recorded_at)}</td>
+        </tr>`).join('');
+      return `
+        <div class="card">
+          <div class="card-header"><h2>Zużycie energii</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Okres</th><th>Stan licznika</th><th>Data odczytu</th></tr></thead>
+              <tbody>${rows || ''}</tbody>
+            </table>
+          </div>
+          ${energy.readings.length === 0 ? '<div class="empty-state">Brak zarejestrowanych odczytów licznika.</div>' : ''}
+          ${renderEnergyReplacementsHtml(energy.replacements)}
+          ${renderPrepayEstimator(energy)}
+        </div>`;
+    }
+
+    function wireEnergySection() {
+      const btn = document.getElementById('prepay-estimate-btn');
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const input = document.getElementById('prepay-meter-value');
+        const value = Number(input.value);
+        const out = document.getElementById('prepay-estimate-result');
+        if (!Number.isFinite(value)) {
+          out.innerHTML = '<p><span class="badge badge-overdue">Podaj poprawny stan licznika.</span></p>';
+          return;
+        }
+        btn.disabled = true;
+        out.innerHTML = '<p class="muted">Obliczanie…</p>';
+        try {
+          const result = await callAuthed('estimateMyEnergyPrepay', value, currentNr);
+          out.innerHTML = `<p>Zużycie: <b>${result.usageKwh} kWh</b> &times; ${result.ratePlnPerKwh.toFixed(4)} zł/kWh =
+            <b>${groszeToZlotyStr(result.estimateGrosze)}</b></p>`;
+        } catch (err) {
+          out.innerHTML = `<p><span class="badge badge-overdue">${escapeHtml(err.message)}</span></p>`;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    // --- "Zapłać kodem QR" (packages/core/paymentQr.ts) ---
+    // The browser only sends the selected charge ids. The amount in the QR is
+    // recomputed on the server from the ledgers; the sum shown here before
+    // generating is a preview of the same balances.
+
+    function renderPaymentQrCard() {
+      return `
+        <div class="card" id="pay-qr-card">
+          <div class="card-header"><h2>Zapłać kodem QR</h2></div>
+          <p class="muted">Zaznacz w tabeli powyżej opłaty, które chcesz zapłacić, i wygeneruj kod.
+            Zeskanuj go <b>w aplikacji swojego banku</b> (opcja „Skanuj kod QR” / „Płatność QR”) — numer konta,
+            kwota i tytuł przelewu wypełnią się same. Zwykły aparat telefonu pokaże tylko tekst.
+            Jeśli przeglądasz tę stronę na telefonie, skopiuj dane przyciskami „Kopiuj” do zwykłego przelewu.</p>
+          <div class="toolbar">
+            <button id="pay-qr-select-overdue">Zaznacz zaległe</button>
+            <button id="pay-qr-select-all">Zaznacz wszystkie do zapłaty</button>
+            <button id="pay-qr-clear">Wyczyść</button>
+            <button class="btn-primary" id="pay-qr-generate" disabled>Generuj kod QR</button>
+          </div>
+          <p id="pay-qr-summary" class="muted">Nie zaznaczono żadnej opłaty.</p>
+          <div id="pay-qr-result"></div>
+        </div>`;
+    }
+
+    function copyBtn(value) {
+      return `<button type="button" class="copy-btn" data-copy="${escapeHtml(value)}">Kopiuj</button>`;
+    }
+
+    // One delegated listener for every "Kopiuj" button (they are re-rendered with each QR).
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest && e.target.closest('button.copy-btn');
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        btn.textContent = 'Skopiowano';
+      } catch (_) {
+        btn.textContent = 'Nie udało się — zaznacz ręcznie';
+      }
+      setTimeout(() => { btn.textContent = 'Kopiuj'; }, 2000);
+    });
+
+    function wirePaymentQr(account) {
+      const card = document.getElementById('pay-qr-card');
+      if (!card) return;
+      const boxes = () => Array.from(document.querySelectorAll('input.pay-select'));
+      const byId = new Map(account.charges.map((c) => [c.charge_id, c]));
+      const generateBtn = document.getElementById('pay-qr-generate');
+      const summary = document.getElementById('pay-qr-summary');
+      const result = document.getElementById('pay-qr-result');
+
+      function selectedIds() {
+        return boxes().filter((b) => b.checked).map((b) => b.dataset.chargeId);
+      }
+
+      function refresh() {
+        const ids = selectedIds();
+        const total = ids.reduce((sum, id) => sum + byId.get(id).balance_grosze, 0);
+        summary.textContent = ids.length === 0
+          ? 'Nie zaznaczono żadnej opłaty.'
+          : `Zaznaczono ${ids.length} — razem ${groszeToZlotyStr(total)} (z odsetkami na dzień ${account.asOf}).`;
+        generateBtn.disabled = ids.length === 0;
+        result.innerHTML = ''; // a QR for a different selection must never stay on screen
+      }
+
+      boxes().forEach((b) => b.addEventListener('change', refresh));
+      document.getElementById('pay-qr-select-overdue').addEventListener('click', () => {
+        boxes().forEach((b) => { b.checked = byId.get(b.dataset.chargeId).overdue; });
+        refresh();
+      });
+      document.getElementById('pay-qr-select-all').addEventListener('click', () => {
+        boxes().forEach((b) => { b.checked = true; });
+        refresh();
+      });
+      document.getElementById('pay-qr-clear').addEventListener('click', () => {
+        boxes().forEach((b) => { b.checked = false; });
+        refresh();
+      });
+
+      generateBtn.addEventListener('click', async () => {
+        const ids = selectedIds();
+        generateBtn.disabled = true;
+        result.innerHTML = '<p class="muted">Generowanie kodu…</p>';
+        try {
+          const qr = await callAuthed('getMyPaymentQr', ids, currentNr);
+          // qr.svg is produced by our own encoder (packages/core/qrCode.ts) and
+          // contains no member-supplied text, so it is inserted as markup.
+          result.innerHTML = `
+            <div class="qr-result">
+              <div class="qr-image">${qr.svg}</div>
+              <dl>
+                <dt>Kwota</dt><dd>${groszeToZlotyStr(qr.amountGrosze)} ${copyBtn((qr.amountGrosze / 100).toFixed(2).replace('.', ','))}</dd>
+                <dt>Odbiorca</dt><dd>${escapeHtml(qr.payeeName)} ${copyBtn(qr.payeeName)}</dd>
+                <dt>Numer konta</dt><dd>${escapeHtml(qr.payeeAccountDisplay)} ${copyBtn(qr.payeeAccountDisplay.replace(/\s/g, ''))}</dd>
+                <dt>Tytuł przelewu</dt><dd>${escapeHtml(qr.title)} ${copyBtn(qr.title)}</dd>
+                <dt>Liczba opłat</dt><dd>${qr.chargeCount}</dd>
+              </dl>
+            </div>
+            <p class="muted">Kwota obejmuje odsetki naliczone do dnia ${escapeHtml(qr.asOf)}. Zapłać dzisiaj —
+              od jutra odsetki rosną, a kod trzeba wygenerować ponownie. Nie zmieniaj tytułu przelewu:
+              na jego podstawie zarząd przypisze wpłatę do zaznaczonych opłat.</p>`;
+        } catch (err) {
+          result.innerHTML = `<p><span class="badge badge-overdue">${escapeHtml(err.message)}</span></p>`;
+        } finally {
+          generateBtn.disabled = selectedIds().length === 0;
+        }
+      });
+    }
+
+    async function load() {
+      const main = document.getElementById('main');
+      if (!getToken()) {
+        showLogin('');
+        return;
+      }
+      main.innerHTML = '<div class="card"><p class="muted">Ładowanie…</p></div>';
+      let session, account, energy;
+      try {
+        session = await callAuthed('getMySession');
+        if (!session.accounts.some((a) => a.nr === currentNr)) currentNr = session.accounts[0].nr;
+        [account, energy] = await Promise.all([callAuthed('getMyAccount', currentNr), callAuthed('getMyEnergyUsage', currentNr)]);
+      } catch (err) {
+        if (isAuthError(err)) return; // callAuthed already showed the login screen
+        main.innerHTML = `
+          <div class="card access-denied">
+            <h2>Brak dostępu do danych</h2>
+            <p class="muted">${escapeHtml(errorText(err))}</p>
+          </div>`;
+        return;
+      }
+      renderHeader(session);
+
+      document.getElementById('header-who').textContent = `${account.client.zwrot} ${account.client.name}`.trim();
+
+      const chargesByCode = new Map(account.charges.map((c) => [c.charge_id, c]));
+      void chargesByCode; // reserved for future cross-referencing
+
+      const qr = account.paymentQrEnabled;
+      const chargeRows = account.charges.map((c) => `
+        <tr>
+          ${qr ? `<td class="select-cell">${c.balance_grosze > 0
+            ? `<input type="checkbox" class="pay-select" data-charge-id="${escapeHtml(c.charge_id)}" aria-label="Zaznacz do zapłaty" />`
+            : ''}</td>` : ''}
+          <td>${escapeHtml(chargeTypeLabel(c.type))}</td>
+          <td>${escapeHtml(c.period)}</td>
+          <td class="num">${groszeToZlotyStr(c.amount_grosze)}</td>
+          <td>${escapeHtml(c.due_date)}</td>
+          <td class="num">${groszeToZlotyStr(c.paid_grosze)}</td>
+          <td class="num">${groszeToZlotyStr(c.interest_grosze)}</td>
+          <td class="num">${groszeToZlotyStr(c.balance_grosze)}</td>
+          <td>${statusBadge(c)}</td>
+        </tr>`).join('');
+
+      const chargesHtml = `
+        <div class="card">
+          <div class="card-header">
+            <h2>Twoje opłaty</h2>
+            <span class="splash-group">
+              <span class="date-splash">Działka ${escapeHtml(account.client.nr)}</span>
+              <span class="date-splash">Stan na dzień ${escapeHtml(account.asOf)}</span>
+            </span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                ${qr ? '<th></th>' : ''}<th>Typ</th><th>Okres</th><th>Kwota</th><th>Termin</th>
+                <th>Wpłacono</th><th>Odsetki</th><th>Saldo</th><th>Stan</th>
+              </tr></thead>
+              <tbody>${chargeRows || ''}</tbody>
+            </table>
+          </div>
+          ${account.charges.length === 0 ? '<div class="empty-state">Brak naliczonych opłat.</div>' : ''}
+        </div>`;
+
+      const paymentRows = account.payments.map((p) => {
+        const charge = account.charges.find((c) => c.charge_id === p.charge_id);
+        const label = charge ? `${chargeTypeLabel(charge.type)} (${charge.period})` : p.charge_id;
+        const methodLabel = p.method === 'gotowka' ? 'Gotówka' : p.method === 'przelew' ? 'Przelew'
+          : p.method === 'saldo_otwarcia' ? 'Saldo z poprzedniego systemu' : '';
+        return `
+          <tr>
+            <td>${escapeHtml(p.paid_at)}</td>
+            <td class="num">${groszeToZlotyStr(p.amount_grosze)}</td>
+            <td>${escapeHtml(label)}</td>
+            <td>${escapeHtml(methodLabel)}</td>
+          </tr>`;
+      }).join('');
+
+      const paymentsHtml = `
+        <div class="card">
+          <div class="card-header"><h2>Historia wpłat</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Kwota</th><th>Dotyczy</th><th>Metoda</th></tr></thead>
+              <tbody>${paymentRows || ''}</tbody>
+            </table>
+          </div>
+          ${account.payments.length === 0 ? '<div class="empty-state">Brak zarejestrowanych wpłat.</div>' : ''}
+        </div>`;
+
+      const payQrHtml = qr && account.charges.some((c) => c.balance_grosze > 0) ? renderPaymentQrCard() : '';
+      main.innerHTML = chargesHtml + payQrHtml + renderEnergyHtml(energy) + (SHOW_PAYMENT_HISTORY ? paymentsHtml : '');
+      wireEnergySection();
+      wirePaymentQr(account);
+    }
+
+    document.getElementById('header-logout').addEventListener('click', logout);
+    document.getElementById('header-account').addEventListener('change', (ev) => {
+      currentNr = ev.target.value;
+      load();
+    });
+    load();
+  </script>
+</body>
+</html>

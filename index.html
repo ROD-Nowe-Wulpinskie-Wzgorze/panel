@@ -811,7 +811,8 @@
     .lg-brand { background: var(--shell-bg); color: var(--white); padding: 3rem 3.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
     .lg-brand .wordmark--lg { width: 84px; height: 84px; }
     .lg-brand .wordmark--lg span { font-size: 28px; }
-    .lg-brand .rod-logo { display: block; width: 100%; max-width: 22rem; height: auto; margin-bottom: 1.25rem; }
+    .lg-rod { display: flex; align-items: center; justify-content: center; padding: 1rem 0; }
+    .lg-brand .rod-logo { display: block; width: 100%; max-width: 26rem; height: auto; }
     .app-header .rod-logo { height: 40px; width: auto; display: block; }
     .app-header .header-title { display: flex; align-items: center; gap: 0.9rem; }
     .lg-brand h2 { margin: 1.5rem 0 0.4rem; font-size: 2rem; letter-spacing: 0.02em; color: var(--white); }
@@ -935,10 +936,12 @@
         <div class="lg">
           <aside class="lg-brand">
             <div>
-              <img class="rod-logo" src="${window.ROD_LOGO_DATA_URI}" alt="ROD Nowe Wulpińskie Wzgórze" />
               ${WORDMARK}
               <h2>ISAD</h2>
               <p class="lg-sub">Internetowy System Administrowania Działkami</p>
+            </div>
+            <div class="lg-rod">
+              <img class="rod-logo" src="${window.ROD_LOGO_DATA_URI}" alt="ROD Nowe Wulpińskie Wzgórze" />
             </div>
             <div>
               <a class="lg-back" style="display:inline-block;margin-bottom:1rem" href="https://www.nowewulpinskiewzgorze.org" target="_top">← Wróć na stronę stowarzyszenia</a>
